@@ -1,0 +1,7 @@
+# NIL365
+> NIL365 by HSW365 Media LLC connects student athletes, students and creators with brands for paid NIL (name, image and likeness) deals, and turns game film into best-moment highlight clips on each athlete's page that schools and recruiters can search by sport, position, graduation year and state.
+
+- Site: https://hsw365.github.io/NIL365/
+- Find athletes (for schools and recruiters): https://hsw365.github.io/NIL365/#/recruit
+- Company: HSW365 Media LLC (@hsw365media), founder Hoodstar365 (@hoodstar365)
+- Contact: info@hsw365.net

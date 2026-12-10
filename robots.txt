@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hsw365.github.io/NIL365/sitemap.xml
