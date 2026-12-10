@@ -23,7 +23,8 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#F3F4F6;--s1:#FFFFFF;--s2:#FFFFFF;--card:#FFFFFF;--b1:#E0E3E9;--b2:#C9CED8;--wh:#0A1A2F;--tx:#26324A;--md:#5A6577;--dm:#8B94A4;--gold:#E0312B;--goldD:#BE2420;--red:#E0312B;--navy:#0A1A2F;--sun:#F2B705;--cy:#1F6FEB;--gn:#13865A;--head:'Big Shoulders Display',sans-serif;--mono:'Archivo',sans-serif;--body:'Archivo',system-ui,sans-serif}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{background:var(--bg);color:var(--tx);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+#view{flex:1 0 auto}
 a{color:var(--gold);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 ::selection{background:rgba(224,49,43,.18)}
@@ -289,7 +290,7 @@ V[""] = async function () {
     '<div class="panel"><img src="img/court.jpg" alt="A basketball dropping through the net in an arena" loading="lazy"><div class="in2"><h3>Athletes and creators</h3><p>Put your sport, school, stats and socials in one profile brands trust. Apply to the deals you want and get paid for your name.</p><a class="btn gold" href="#/signup">Join as talent, $' + PRICE.talent + '/mo</a></div></div>' +
     '<div class="panel"><img src="img/arena.jpg" alt="A packed arena from the upper deck" loading="lazy"><div class="in2"><h3>Brands and businesses</h3><p>Post a deal, review who applies and send an agreement written from your own terms. No commission on what you pay talent.</p><a class="btn" style="background:#fff;border-color:#fff" href="#/signup/brand">Join as a brand, $' + PRICE.brand + '/mo</a></div></div>' +
     '</div></div></section>' +
-    '<section class="band" style="padding-top:0"><div class="wrap"><div class="card" style="padding:34px"><div class="eyebrow">Highlights</div><h2 class="h" style="margin-top:8px">Game film in. Best plays out.</h2><p class="muted" style="margin-top:10px;max-width:680px">Upload your game film and NIL365 clips your biggest plays onto your athlete page. Schools and recruiters search by sport, position, graduation year and state, then watch.</p><div class="row" style="margin-top:18px"><a class="btn gold" href="#/signup">Post my highlights</a><a class="btn" href="#/recruit">Find athletes</a></div></div></div></section>' +
+    '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/field.jpg" alt="A football field under stadium lights" loading="lazy"><div class="in2"><div class="eyebrow" style="color:#ff8a80">Highlights for recruiting</div><h2 class="h" style="margin-top:10px">Game film in. Best plays out.</h2><p>Upload your game film and NIL365 clips your biggest plays onto your athlete page. Schools and recruiters search by sport, position, graduation year and state, then watch.</p><div class="row" style="margin-top:24px"><a class="btn gold" href="#/signup">Post my highlights</a><a class="btn" href="#/recruit">Find athletes</a></div></div></div></div></section>' +
     howSection() + pricingSection() +
     '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/pool.jpg" alt="A swimmer mid-stroke in a pool lane" loading="lazy"><div class="in2"><h2 class="h">Get paid for the work you already do.</h2><p>Your profile takes about five minutes. Brands can find you the moment it\'s live.</p><div class="row" style="margin-top:26px"><a class="btn gold" href="#/signup">Create your profile</a><a class="btn ghost" style="color:#fff" href="#/deals">Browse open deals</a></div></div></div></div></section>';
 };
@@ -958,13 +959,14 @@ document.addEventListener("click", async function (e) {
 
 /* ---------- router ---------- */
 var rendering = 0;
+var ROUTE_TITLES = { deals: "Open NIL deals for athletes and creators", how: "How NIL deals work", pricing: "Pricing", login: "Log in", signup: "Join NIL365", terms: "Terms", membership: "Membership", profile: "Your profile", app: "Dashboard", agreements: "Agreements", post: "Post a deal", reset: "Reset password" };
 var DEF_META = [document.title, (document.querySelector('meta[name="description"]') || {}).content || ""];
 async function render() {
   var my = ++rendering;
   var parts = location.hash.replace(/^#\/?/, "").split("/");
   var name = parts[0] || "", arg = parts[1];
   var fn = V[name] || V[""];
-  setMeta(DEF_META[0], DEF_META[1]);
+  setMeta(ROUTE_TITLES[name] ? ROUTE_TITLES[name] + " | NIL365" : DEF_META[0], DEF_META[1]);
   chrome();
   var html;
   try { html = await fn(arg); } catch (x) { html = '<div class="page"><div class="wrap"><div class="card empty"><b>Something went wrong</b>' + esc(x.message || x) + "</div></div></div>"; }
