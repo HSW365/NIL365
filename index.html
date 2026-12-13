@@ -126,7 +126,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .paybig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:66px;border-radius:16px;border:0;color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;font-family:var(--body)}
 .paybig small{font-size:13px;font-weight:500;opacity:.88}
 .paybig.cash{background:#00C244}.paybig.cash:hover{background:#00A83B}
-.paybig.zelle{background:#6D1ED4}.paybig.zelle:hover{background:#5A17B2}
+.paybig.zelle{background:#6D1ED4}.paybig.card{background:#1f2937;border:1px solid #475569}.paybig.card:hover{background:#111827}.paybig.zelle:hover{background:#5A17B2}
 #navR{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
 /* home */
 .hx{padding:28px 0 0}
@@ -213,6 +213,7 @@ body .hswo-tab{top:auto!important;bottom:14px!important;right:auto!important;lef
 var SB_URL = "https://lsxdlmrjrcivxwgfkpop.supabase.co";
 var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s";
 var PRICE = { talent: 9, brand: 49 };
+  var STORE_CARD = { 9: "48114797805729", 49: "48114797838497" }; // hsw365.net listing variants, same prices
 var CASHTAG = "$hsw365", ZELLE = "856-796-8081", CONTACT = "info@hsw365.net";
 var TERMS_VERSION = "2026-09-v1";
 var CATEGORIES = ["Social Post", "Appearance", "Autograph Signing", "Camp or Clinic", "Brand Ambassador", "Content Creation", "Product Review", "Other"];
@@ -503,6 +504,7 @@ function payBox(price, renew) {
   return '<div class="stack" style="margin-top:18px">' +
     '<a class="paybig cash" data-pay="cashapp" href="https://cash.app/' + CASHTAG + "/" + price + '" target="_blank" rel="noopener">' + (renew ? "Renew" : "Pay") + ' $' + price + ' with Cash App<small>' + CASHTAG + '</small></a>' +
     '<button type="button" class="paybig zelle" data-pay="zelle">' + (renew ? "Renew" : "Pay") + ' $' + price + ' with Zelle<small id="zelleNote">' + ZELLE + ' &middot; tap to copy the number</small></button>' +
+    (STORE_CARD[price] ? '<a class="paybig card" href="https://hsw365.net/cart/' + STORE_CARD[price] + ':1' + (S.me && S.me.email ? '?checkout[email]=' + encodeURIComponent(S.me.email) : '') + '" target="_blank" rel="noopener">' + (renew ? "Renew" : "Pay") + ' $' + price + ' by card<small>Card, Apple Pay or PayPal at hsw365.net</small></a>' : '') +
     '<p class="small muted" style="text-align:center">You get full access right away while we confirm, usually the same day.</p></div>';
 }
 
