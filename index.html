@@ -186,6 +186,7 @@ body .hswo-tab{top:auto!important;bottom:14px!important;right:auto!important;lef
   .doc{padding:26px 22px}
 }
 @media (max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.wrap{padding:0 18px}section.band{padding:72px 0}.flow{grid-template-columns:1fr}.panel{min-height:440px}.panel h3{font-size:40px}.closer .in2{padding:32px 24px}.hx-photo{min-height:460px;border-radius:22px}.dealcard{left:14px;right:14px;bottom:14px}}
+.athlete-nav{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:8px 18px;border-top:1px solid var(--b1);justify-content:center}.athlete-nav .btn{flex:none}@media(max-width:600px){.athlete-nav{justify-content:flex-start}nav.top .wrap{gap:8px}nav.top #navR{gap:4px}nav.top #navR .btn{padding:0 9px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <meta name="twitter:card" content="summary_large_image">
@@ -200,7 +201,7 @@ body .hswo-tab{top:auto!important;bottom:14px!important;right:auto!important;lef
   <div class="sp"></div>
   <div class="row" id="navR"></div>
   <button class="burger" id="burger" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-</div></nav>
+</div><div class="athlete-nav" id="athleteNav" aria-label="Athlete quick links"></div></nav>
 <div id="banner"></div>
 <main id="view"></main>
 <footer><div class="wrap"><span>NIL365 by HSW365 Media LLC. Turn Negative Into Positive.</span><span><a href="#/terms">Terms</a> &middot; <a href="mailto:info@hsw365.net">info@hsw365.net</a></span></div></footer>
@@ -261,6 +262,7 @@ function chrome() {
     : [["deals", "Deals"], ["recruit", "Find athletes"], ["how", "How it works"], ["pricing", "Pricing"]];
   $("links").innerHTML = L.filter(Boolean).map(function (x) { return '<a href="#/' + x[0] + '" class="' + (r === x[0] ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + (isAdmin() ? '<a href="https://hsw365.github.io/HSW365MEDIA/promo/payments.html" target="_blank" rel="noopener">Payments</a>' : "");
   $("navR").innerHTML = S.me ? '<button class="btn sm ghost" id="logout">Log out</button>' : '<a class="btn sm ghost" href="#/login">Log in</a><a class="btn sm gold" href="#/signup">Join</a>';
+  $("athleteNav").innerHTML = !S.me ? '<a class="btn sm gold" href="#/signup/athlete">Athlete sign up — free</a><a class="btn sm" href="#/login">Athlete log in</a><a class="btn sm" href="#/recruit">Find athletes</a><a class="btn sm" href="#/signup/brand">Brand sign up</a>' : isBrand() ? '<a class="btn sm gold" href="#/recruit">Find athletes</a><a class="btn sm" href="#/post">Post a deal</a>' : '<a class="btn sm gold" href="#/film">Upload highlights</a><a class="btn sm" href="#/profile">My profile</a><a class="btn sm" href="#/athlete/' + S.me.id + '">View my page</a><a class="btn sm" href="#/deals">Brand deals</a>';
   var b = "";
   if (S.me && !isMember()) {
     b = '<div class="banner"><div class="wrap">' + (S.pay && S.pay.pending ? "We're confirming your payment." :
@@ -280,7 +282,7 @@ V[""] = async function () {
   return '<section class="hx"><div class="wrap">' +
     '<div class="hx-copy"><h1 class="big">Your name is worth <em>money.</em></h1>' +
     '<p class="lead" style="margin-top:28px">NIL365 connects student athletes, students and creators with brands that want to pay them. Build your profile once, apply to real deals and sign your agreement online.</p>' +
-    '<div class="cta"><a class="btn gold" href="#/signup">Create your profile</a><a class="btn" href="#/signup/brand">Post a deal as a brand</a></div>' +
+    '<div class="cta"><a class="btn gold" href="#/signup/athlete">Athlete sign up — free</a><a class="btn" href="#/signup/brand">Brand sign up</a></div>' +
     '<p class="hx-note">' + (live ? num(st.talent) + " athletes and creators, " + num(st.brands) + " brands, " + num(st.deals) + " open deals right now." : "Talent memberships are $" + PRICE.talent + " a month. You keep 100% of what brands pay you.") + '</p></div>' +
     '<div class="hx-photo"><img src="img/track.jpg" alt="A sprinter set in the starting blocks on a red track" fetchpriority="high">' +
     '<div class="dealcard" aria-label="Example of a deal on NIL365"><div class="top"><span>Example deal</span><i>Open</i></div><h4>Grand opening ambassador</h4><div class="muted small">Local fitness studio &middot; 2 Instagram posts and an in-store appearance</div><div class="row2"><span class="small muted">Guardian signing for under 18</span><span class="pay">$400</span></div></div></div>' +
@@ -291,7 +293,7 @@ V[""] = async function () {
     '<div class="panel"><img src="img/court.jpg" alt="A basketball dropping through the net in an arena" loading="lazy"><div class="in2"><h3>Athletes and creators</h3><p>Put your sport, school, stats and socials in one profile brands trust. Apply to the deals you want and get paid for your name.</p><a class="btn gold" href="#/signup">Join as talent, $' + PRICE.talent + '/mo</a></div></div>' +
     '<div class="panel"><img src="img/arena.jpg" alt="A packed arena from the upper deck" loading="lazy"><div class="in2"><h3>Brands and businesses</h3><p>Post a deal, review who applies and send an agreement written from your own terms. No commission on what you pay talent.</p><a class="btn" style="background:#fff;border-color:#fff" href="#/signup/brand">Join as a brand, $' + PRICE.brand + '/mo</a></div></div>' +
     '</div></div></section>' +
-    '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/field.jpg" alt="A football field under stadium lights" loading="lazy"><div class="in2"><div class="eyebrow" style="color:#ff8a80">Highlights for recruiting</div><h2 class="h" style="margin-top:10px">Game film in. Best plays out.</h2><p>Upload your game film and NIL365 clips your biggest plays onto your athlete page. Schools and recruiters search by sport, position, graduation year and state, then watch.</p><div class="row" style="margin-top:24px"><a class="btn gold" href="#/signup">Post my highlights</a><a class="btn" href="#/recruit">Find athletes</a></div></div></div></div></section>' +
+    '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/field.jpg" alt="A football field under stadium lights" loading="lazy"><div class="in2"><div class="eyebrow" style="color:#ff8a80">Highlights for recruiting</div><h2 class="h" style="margin-top:10px">Game film in. Best plays out.</h2><p>Upload your game film and NIL365 clips your biggest plays onto your athlete page. Schools and recruiters search by sport, position, graduation year and state, then watch.</p><div class="row" style="margin-top:24px"><a class="btn gold" href="#/signup/athlete">Sign up &amp; upload highlights</a><a class="btn" href="#/recruit">Find athletes</a></div></div></div></div></section>' +
     howSection() + pricingSection() +
     '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/pool.jpg" alt="A swimmer mid-stroke in a pool lane" loading="lazy"><div class="in2"><h2 class="h">Get paid for the work you already do.</h2><p>Your profile takes about five minutes. Brands can find you the moment it\'s live.</p><div class="row" style="margin-top:26px"><a class="btn gold" href="#/signup">Create your profile</a><a class="btn ghost" style="color:#fff" href="#/deals">Browse open deals</a></div></div></div></div></section>';
 };
@@ -318,7 +320,7 @@ V.login = async function () {
 V.signup = async function (arg) {
   if (S.me) { go("#/app"); return ""; }
   var su = S.signup;
-  if (arg === "brand" && !su.role) { su.role = "brand"; su.step = 2; }
+  if ((arg === "brand" || arg === "athlete") && su.role !== arg) { su.role = arg; su.step = 2; su.data = {}; }
   var steps = '<div class="steps">' + [1, 2, 3, 4].map(function (n) { return '<i class="' + (n <= su.step ? "on" : "") + '"></i>'; }).join("") + "</div>";
   var d = su.data, v = function (k) { return esc(d[k] || ""); };
   var body;
@@ -328,13 +330,13 @@ V.signup = async function (arg) {
       return '<div class="card role ' + (su.role === k ? "sel" : "") + '" data-role="' + k + '"><h3 class="h">' + ROLES[k] + '</h3><p class="muted small">' + sub + "</p></div>";
     }).join("") + '</div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn gold" id="next" ' + (su.role ? "" : "disabled") + ">Continue</button></div>";
   } else if (su.step === 2) {
-    body = '<h2 class="h" style="margin-bottom:20px">' + (su.role === "brand" ? "Your business" : "About you") + '</h2><form class="stack" id="s2">' +
+    body = '<h2 class="h" style="margin-bottom:20px">' + (su.role === "brand" ? "Your business" : su.role === "athlete" ? "Build your athlete profile" : "About you") + '</h2><form class="stack" id="s2">' +
       '<label class="f">Full name<input class="in" name="full_name" value="' + v("full_name") + '" required maxlength="80"></label>' +
       (su.role === "brand"
         ? '<label class="f">Company<input class="in" name="company" value="' + v("company") + '" required maxlength="80"></label><div class="grid g2"><label class="f">Industry<input class="in" name="industry" value="' + v("industry") + '"></label><label class="f">Website<input class="in" name="website" value="' + v("website") + '" placeholder="https://"></label></div><label class="f">Monthly NIL budget<select class="in" name="budget_range">' + ["Under $500", "$500 to $2,000", "$2,000 to $10,000", "$10,000+"].map(function (o) { return "<option" + (d.budget_range === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></label>"
         : '<div class="grid g2"><label class="f">School<input class="in" name="school" value="' + v("school") + '"></label><label class="f">Level<select class="in" name="level">' + ["High school", "College", "Club / AAU", "Graduate", "Not in school"].map(function (o) { return "<option" + (d.level === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></label></div>" +
           (su.role === "athlete" ? '<div class="grid g2"><label class="f">Sport<input class="in" name="sport" value="' + v("sport") + '"></label><label class="f">Position<input class="in" name="position" value="' + v("position") + '"></label></div>' : "") +
-          '<label class="f">Graduation year<input class="in" name="grad_year" type="number" min="2020" max="2040" value="' + v("grad_year") + '"></label>') +
+          '<label class="f">Graduation year / class year<input class="in" name="grad_year" type="number" min="2020" max="2040" value="' + v("grad_year") + '"></label>' + (su.role === "athlete" ? gradePicker(d.grad_year) : "") + '') +
       '<div class="grid g2"><label class="f">City<input class="in" name="city" value="' + v("city") + '"></label><label class="f">State<input class="in" name="state" value="' + v("state") + '" maxlength="2" placeholder="NJ"></label></div>' +
       '<div class="err" id="s2Err"></div><div class="row between"><button type="button" class="btn ghost" id="back">Back</button><button class="btn gold">Continue</button></div></form>';
   } else if (su.step === 3) {
@@ -353,6 +355,8 @@ V.signup = async function (arg) {
   }
   return '<div class="page"><div class="wrap auth"><div class="eyebrow">Join NIL365</div>' + steps + '<div class="card">' + body + '</div><p class="small muted" style="margin-top:14px;text-align:center">Already have an account? <a href="#/login">Log in</a></p></div></div>';
 };
+function schoolClassYear() { var now = new Date(); return now.getFullYear() + (now.getMonth() >= 7 ? 1 : 0); }
+function gradePicker(year) { var grade = 12 - (Number(year) - schoolClassYear()); return '<label class="f">High school grade (optional)<select class="in" data-grade><option value="">Choose grade or enter graduation year</option>' + [9,10,11,12].map(function(g){return '<option value="' + g + '"' + (g === grade ? " selected" : "") + '>Grade ' + g + '</option>';}).join("") + '</select><span class="small muted">Grade fills in your expected graduation year; correct the year if needed.</span></label>'; }
 function readForm(f) {
   var o = {}; var fd = new FormData(f);
   fd.forEach(function (val, k) { if (k === "niches") { (o.niches = o.niches || []).push(val); } else o[k] = typeof val === "string" ? val.trim() : val; });
@@ -383,6 +387,7 @@ V.app = async function () {
   var mine = (await sb.from("nil_applications").select("*, deal:nil_deals(id,title,compensation,category,status,brand:nil_profiles!nil_deals_brand_id_fkey(company,full_name))").eq("applicant_id", me.id).order("created_at", { ascending: false })).data || [];
   var open = (await sb.from("nil_deals").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(6)).data || [];
   return '<div class="page"><div class="wrap"><div class="ph"><div><div class="eyebrow">' + esc(ROLES[me.role]) + '</div><h2 class="h" style="margin-top:8px">' + esc(me.full_name) + (me.is_verified ? ' <span class="tag cy" style="vertical-align:middle">Verified</span>' : "") + '</h2></div><a class="btn gold" href="#/deals">Browse deals</a></div>' +
+    '<div class="card row" style="margin-bottom:20px"><a class="btn gold" href="#/film">Upload game clips</a><a class="btn" href="#/profile">Edit profile</a><a class="btn" href="#/athlete/' + me.id + '">View recruiting page</a></div>' +
     '<h3 class="h" style="margin:8px 0 12px">Your applications</h3>' + (mine.length ? '<div class="card list" style="padding:0">' + mine.map(function (a) {
       var d = a.deal || {}; var b = d.brand || {};
       return '<div class="li"><div class="grow"><div class="t">' + esc(d.title) + '</div><div class="s">' + esc(b.company || b.full_name) + " &middot; " + esc(d.compensation) + " &middot; applied " + fmtDate(a.created_at) + '</div></div><span class="tag ' + (a.status === "accepted" ? "gn" : a.status === "rejected" ? "rd" : "gold") + '">' + esc(a.status === "rejected" ? "not selected" : a.status) + "</span></div>";
@@ -515,7 +520,7 @@ V.profile = async function () {
   return '<div class="page"><div class="wrap auth"><div class="eyebrow">Profile</div><h2 class="h" style="margin:10px 0 24px">Edit your profile</h2><form class="card stack" id="profF">' +
     '<label class="f">Full name<input class="in" name="full_name" value="' + v("full_name") + '"></label>' +
     (brand ? '<label class="f">Company<input class="in" name="company" value="' + v("company") + '"></label><div class="grid g2"><label class="f">Industry<input class="in" name="industry" value="' + v("industry") + '"></label><label class="f">Website<input class="in" name="website" value="' + v("website") + '"></label></div>'
-      : '<div class="grid g2"><label class="f">School<input class="in" name="school" value="' + v("school") + '"></label><label class="f">Sport<input class="in" name="sport" value="' + v("sport") + '"></label><label class="f">Position<input class="in" name="position" value="' + v("position") + '"></label><label class="f">Graduation year<input class="in" name="grad_year" type="number" value="' + v("grad_year") + '"></label><label class="f">Instagram<input class="in" name="instagram" value="' + v("instagram") + '"></label><label class="f">TikTok<input class="in" name="tiktok" value="' + v("tiktok") + '"></label><label class="f">YouTube<input class="in" name="youtube" value="' + v("youtube") + '"></label><label class="f">Total followers<input class="in" name="followers" type="number" value="' + v("followers") + '"></label></div>') +
+      : '<div class="grid g2"><label class="f">School<input class="in" name="school" value="' + v("school") + '"></label><label class="f">Sport<input class="in" name="sport" value="' + v("sport") + '"></label><label class="f">Position<input class="in" name="position" value="' + v("position") + '"></label><label class="f">Graduation year<input class="in" name="grad_year" type="number" value="' + v("grad_year") + '"></label>' + (m.role === "athlete" ? gradePicker(m.grad_year) : "") + '<label class="f">Instagram<input class="in" name="instagram" value="' + v("instagram") + '"></label><label class="f">TikTok<input class="in" name="tiktok" value="' + v("tiktok") + '"></label><label class="f">YouTube<input class="in" name="youtube" value="' + v("youtube") + '"></label><label class="f">X<input class="in" name="x_handle" value="' + v("x_handle") + '"></label><label class="f">Total followers<input class="in" name="followers" type="number" value="' + v("followers") + '"></label></div>') +
     '<div class="grid g2"><label class="f">City<input class="in" name="city" value="' + v("city") + '"></label><label class="f">State<input class="in" name="state" maxlength="2" value="' + v("state") + '"></label></div><label class="f">Bio<textarea class="in" name="bio" maxlength="600">' + v("bio") + '</textarea></label><div class="err" id="profErr"></div><button class="btn gold" id="profB">Save profile</button></form></div></div>';
 };
 
@@ -627,6 +632,7 @@ async function createAgreement(appId, btn) {
 }
 
 document.addEventListener("change", function (e) {
+  if (e.target.matches("[data-grade]") && e.target.value) { var gy = e.target.closest("form").querySelector("[name=grad_year]"); if (gy) gy.value = schoolClassYear() + 12 - Number(e.target.value); }
   if (e.target.name === "is_minor") { var g = $("gBox"); if (g) g.classList.toggle("hide", !e.target.checked); }
 });
 
@@ -667,7 +673,7 @@ document.addEventListener("submit", async function (e) {
       if (li.error) throw li.error;
     } catch (x) { busy($("s4B"), false, "Create account"); $("s4Err").textContent = x.message; return; }
     S.signup = { step: 1, role: null, data: {} };
-    await loadMe(); toast("Welcome to NIL365."); go("#/membership");
+    await loadMe(); toast("Welcome to NIL365."); go(S.me && S.me.role === "athlete" ? "#/film" : "#/membership");
     return;
   }
   if (f.id === "applyF") {
@@ -734,7 +740,8 @@ function setMeta(title, desc) {
   var m = document.querySelector('meta[name="description"]'); if (m && desc) m.setAttribute("content", desc);
 }
 function athleteLine(p) {
-  return [p.sport, p.position, p.school, p.grad_year ? "Class of " + p.grad_year : "", p.state].filter(Boolean).map(esc).join(" &middot; ");
+  var grade = 12 - (Number(p.grad_year) - schoolClassYear());
+  return [p.sport, p.position, p.school, p.level === "High school" && grade >= 9 && grade <= 12 ? "Grade " + grade + " (expected)" : "", p.grad_year ? "Class of " + p.grad_year : "", p.state].filter(Boolean).map(esc).join(" &middot; ");
 }
 function clipCard(h, mine) {
   var range = h.clip_start != null ? "#t=" + h.clip_start + "," + h.clip_end : "";
@@ -754,15 +761,15 @@ V.film = async function () {
   if (!isTalent()) { go("#/recruit"); return ""; }
   setMeta("My highlights | NIL365", "Turn game film into best-moment highlight clips on your NIL365 athlete page.");
   var mine = (await sb.from("nil_highlights").select("*").eq("athlete_id", S.me.id).order("created_at", { ascending: false })).data || [];
-  return '<div class="page"><div class="wrap"><div class="ph"><div><div class="eyebrow">Highlights</div><h2 class="h" style="margin-top:8px">Your highlight page</h2></div>' +
+  return '<div class="page"><div class="wrap"><div class="ph"><div><div class="eyebrow">Highlights</div><h2 class="h" style="margin-top:8px">Upload game clips</h2></div>' +
     '<div class="row"><a class="btn" href="#/athlete/' + S.me.id + '">View my page</a><button class="btn gold" id="hlShare">Copy my link</button></div></div>' +
     '<div class="card stack" id="hlMaker"><h3 class="h">Clip the best moments from your film</h3>' +
     '<p class="muted">Pick a game or practice video from your phone or computer. NIL365 listens for the biggest crowd and bench reactions, cuts those plays into short clips and posts them on your page for schools and recruiters.</p>' +
     '<div class="grid g3"><label class="f">Game film<input class="in" type="file" id="hlFile" accept="video/*"></label>' +
     '<label class="f">How many clips<select class="in" id="hlCount"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></label>' +
     '<label class="f">Clip length<select class="in" id="hlLen"><option value="8">8 seconds</option><option value="12" selected>12 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select></label></div>' +
-    '<label class="chk"><input type="checkbox" id="hlVis" ' + (S.me.recruit_visible || !mine.length ? "checked" : "") + '> Show my highlight page to schools and recruiters in Find athletes</label>' +
-    '<div class="row"><button class="btn gold" id="hlFind" disabled>Find my best moments</button><span class="small muted" id="hlStage"></span></div>' +
+    '<label class="chk"><input type="checkbox" id="hlVis" ' + (S.me.recruit_visible ? "checked" : "") + '> Show my highlight page to schools and recruiters in Find athletes</label>' +
+    '<p class="small muted">Only upload footage you have permission to share. Under 18? Obtain parent or guardian approval before sharing. Video links may be accessible outside the directory.</p><div class="row"><button class="btn gold" id="hlFind" disabled>Find my best moments</button><span class="small muted" id="hlStage"></span></div>' +
     '<div id="hlWork"></div></div>' +
     '<h3 class="h" style="margin:34px 0 12px">Posted highlights (' + mine.length + ')</h3>' +
     (mine.length ? '<div class="grid g3">' + mine.map(function (h) { return clipCard(h, true); }).join("") + "</div>" : '<div class="card empty"><b>No highlights yet</b>Pick your film above and your best plays will show up here and on your page.</div>') +
@@ -927,8 +934,8 @@ V.recruit = async function () {
   if (q.state) r = r.eq("state", q.state.toUpperCase().slice(0, 2));
   if (q.q) { var t = q.q.replace(/[%,()]/g, "").slice(0, 40); r = r.or("full_name.ilike.%" + t + "%,school.ilike.%" + t + "%"); }
   var res = await r, list = res.data || [];
-  return '<div class="page"><div class="wrap"><div class="ph"><div><div class="eyebrow">For schools and recruiters</div><h1 class="h" style="margin-top:8px">Find athletes and watch their highlights</h1></div>' +
-    (S.me ? "" : '<a class="btn gold" href="#/signup">Athletes: post your highlights</a>') + "</div>" +
+  return '<div class="page"><div class="wrap"><div class="ph"><div><div class="eyebrow">For colleges, coaches, recruiters and brands</div><h1 class="h" style="margin-top:8px">Find athletes and watch their highlights</h1></div>' +
+    (S.me ? "" : '<a class="btn gold" href="#/signup/athlete">Athletes: sign up and post highlights</a>') + "</div>" +
     '<form class="card" id="recF"><div class="grid g4"><label class="f">Sport' + sel("sport", SPORTS, "Any sport") + '</label><label class="f">Position<input class="in" name="position" value="' + esc(q.position || "") + '" placeholder="Any"></label><label class="f">Graduation year' + sel("grad_year", years, "Any year") + '</label><label class="f">State<input class="in" name="state" maxlength="2" value="' + esc(q.state || "") + '" placeholder="Any"></label></div>' +
     '<div class="row" style="margin-top:12px"><input class="in" name="q" value="' + esc(q.q || "") + '" placeholder="Name or school" style="flex:1;min-width:200px"><button class="btn gold">Search</button>' + (Object.keys(q).length ? '<button type="button" class="btn ghost" id="recClear">Clear</button>' : "") + "</div></form>" +
     '<p class="small muted" style="margin:18px 0 12px">' + list.length + " athlete" + (list.length === 1 ? "" : "s") + " with highlights</p>" +
