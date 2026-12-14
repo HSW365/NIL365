@@ -234,7 +234,8 @@ function closeModal() { var m = document.querySelector(".modal-bg"); if (m) m.re
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 function busy(btn, on, label) { if (!btn) return; btn.disabled = on; if (label) btn.textContent = on ? "Please wait..." : label; }
 var isBrand = function () { return S.me && S.me.role === "brand"; };
-var isAdmin = function () { return S.me && /^(hsw365media|hoodstarent365)@gmail\.com$/i.test(S.me.email || ""); };
+var ownerEmail = function (email) { return /^(hsw365media|hoodstarent365)@gmail\.com$/i.test(email || ""); };
+var isAdmin = function () { return !!(S.me && S.session && S.session.user && ownerEmail(S.session.user.email)); };
 var isMember = function () { return !!(S.pay && S.pay.member); };
 var planKey = function () { return isBrand() ? "brand" : "talent"; };
 
@@ -263,6 +264,7 @@ function chrome() {
   $("links").innerHTML = L.filter(Boolean).map(function (x) { return '<a href="#/' + x[0] + '" class="' + (r === x[0] ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + (isAdmin() ? '<a href="https://hsw365.github.io/HSW365MEDIA/promo/payments.html" target="_blank" rel="noopener">Payments</a>' : "");
   $("navR").innerHTML = S.me ? '<button class="btn sm ghost" id="logout">Log out</button>' : '<a class="btn sm ghost" href="#/login">Log in</a><a class="btn sm gold" href="#/signup">Join</a>';
   $("athleteNav").innerHTML = !S.me ? '<a class="btn sm gold" href="#/signup/athlete">Athlete sign up — free</a><a class="btn sm" href="#/login">Athlete log in</a><a class="btn sm" href="#/recruit">Find athletes</a><a class="btn sm" href="#/signup/brand">Brand sign up</a>' : isBrand() ? '<a class="btn sm gold" href="#/recruit">Find athletes</a><a class="btn sm" href="#/post">Post a deal</a>' : '<a class="btn sm gold" href="#/film">Upload highlights</a><a class="btn sm" href="#/profile">My profile</a><a class="btn sm" href="#/athlete/' + S.me.id + '">View my page</a><a class="btn sm" href="#/deals">Brand deals</a>';
+  $("athleteNav").insertAdjacentHTML("afterbegin", '<a class="btn sm navy" href="#/owner">' + (isAdmin() ? "Owner dashboard" : "Owner login") + '</a>');
   var b = "";
   if (S.me && !isMember()) {
     b = '<div class="banner"><div class="wrap">' + (S.pay && S.pay.pending ? "We're confirming your payment." :
@@ -312,6 +314,12 @@ function pricingSection() {
 V.how = async function () { return '<div class="page" style="padding-top:110px">' + howSection() + "</div>"; };
 V.pricing = async function () { return '<div class="page" style="padding-top:110px">' + pricingSection() + "</div>"; };
 
+V.owner = async function () {
+  if (isAdmin()) { go("#/app"); return ""; }
+  if (S.session) return '<div class="page"><div class="wrap auth"><h1 class="h">Owner login</h1><div class="card stack"><p>You are signed in to a different account. Switch accounts to continue securely.</p><button type="button" class="btn navy" id="ownerSwitch">Switch to owner account</button></div></div></div>';
+  var email = "hsw365media@gmail.com"; try { var saved = localStorage.getItem("nil365.ownerEmail"); if (ownerEmail(saved)) email = saved; } catch (_) {}
+  return '<div class="page"><div class="wrap auth"><div class="eyebrow">HSW365 Administration</div><h1 class="h" style="margin:10px 0 24px">Owner login</h1><form class="card stack" id="ownerF"><p class="muted small">Your email is filled in. Use your saved password to sign in once; your owner session will be remembered on this device.</p><label class="f">Owner email<input class="in" name="email" id="ownerE" type="email" autocomplete="username" required value="' + esc(email) + '"></label><label class="f">Password<input class="in" name="password" id="ownerP" type="password" autocomplete="current-password" required></label><div class="err" id="ownerErr" role="alert"></div><button class="btn navy" id="ownerB">Open owner dashboard</button><a class="small" href="#/login">Standard login / reset password</a></form></div></div>';
+};
 V.login = async function () {
   if (S.me) { go("#/app"); return ""; }
   return '<div class="page"><div class="wrap auth"><div class="eyebrow">Welcome back</div><h2 class="h" style="margin:10px 0 24px">Log in</h2>' +
@@ -638,6 +646,13 @@ document.addEventListener("change", function (e) {
 
 document.addEventListener("submit", async function (e) {
   var f = e.target; e.preventDefault();
+  if (f.id === "ownerF") {
+    var email = $("ownerE").value.trim().toLowerCase(), err = $("ownerErr"), btn = $("ownerB"); err.textContent = "";
+    if (!ownerEmail(email)) { err.textContent = "Use your registered owner email."; return; }
+    busy(btn, true, "Open owner dashboard");
+    try { var auth = await sb.auth.signInWithPassword({email:email,password:$("ownerP").value}); if (auth.error) throw auth.error; await loadMe(); if (!isAdmin()) { await sb.auth.signOut(); await loadMe(); throw new Error("Owner profile not available. Check your registered account."); } try { localStorage.setItem("nil365.ownerEmail", email); } catch (_) {} go("#/app"); }
+    catch (x) { err.textContent = x.message || "Unable to sign in."; } finally { busy(btn, false, "Open owner dashboard"); } return;
+  }
   if (f.id === "loginF") {
     busy($("lB"), true, "Log in"); $("lErr").textContent = "";
     var r = await sb.auth.signInWithPassword({ email: $("lE").value.trim(), password: $("lP").value });
@@ -968,7 +983,7 @@ document.addEventListener("click", async function (e) {
 
 /* ---------- router ---------- */
 var rendering = 0;
-var ROUTE_TITLES = { deals: "Open NIL deals for athletes and creators", how: "How NIL deals work", pricing: "Pricing", login: "Log in", signup: "Join NIL365", terms: "Terms", membership: "Membership", profile: "Your profile", app: "Dashboard", agreements: "Agreements", post: "Post a deal", reset: "Reset password" };
+var ROUTE_TITLES = { owner: "Owner login", deals: "Open NIL deals for athletes and creators", how: "How NIL deals work", pricing: "Pricing", login: "Log in", signup: "Join NIL365", terms: "Terms", membership: "Membership", profile: "Your profile", app: "Dashboard", agreements: "Agreements", post: "Post a deal", reset: "Reset password" };
 var DEF_META = [document.title, (document.querySelector('meta[name="description"]') || {}).content || ""];
 async function render() {
   var my = ++rendering;
@@ -986,6 +1001,7 @@ async function render() {
   if (name === "guardian" && $("pad")) bindSign(true, arg);
   if (name === "film" && $("hlMaker")) bindFilm();
   if (name === "recruit") bindRecruit();
+  if (name === "owner" && $("ownerSwitch")) $("ownerSwitch").onclick = async function () { this.disabled = true; var result = await sb.auth.signOut(); if (result.error) { this.disabled = false; toast(result.error.message, true); return; } await loadMe(); render(); };
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", render);
@@ -993,6 +1009,6 @@ sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { loca
 loadMe().then(render);
 })();
 </script>
-<script src="owner-login.js" defer></script>
+<!-- NIL365 uses the authenticated owner route rather than the standalone PIN-mode UI. -->
 </body>
 </html>
