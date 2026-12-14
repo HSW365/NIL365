@@ -261,9 +261,11 @@ function chrome() {
   var L = S.me
     ? [["app", "Dashboard"], ["deals", "Deals"], isBrand() ? ["post", "Post a deal"] : ["film", "My highlights"], ["recruit", "Find athletes"], ["agreements", "Agreements"], ["membership", "Membership"], ["profile", "Profile"]]
     : [["deals", "Deals"], ["recruit", "Find athletes"], ["how", "How it works"], ["pricing", "Pricing"]];
+  L.splice(2, 0, ["agency", "Sports agency"]);
   $("links").innerHTML = L.filter(Boolean).map(function (x) { return '<a href="#/' + x[0] + '" class="' + (r === x[0] ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + (isAdmin() ? '<a href="https://hsw365.github.io/HSW365MEDIA/promo/payments.html" target="_blank" rel="noopener">Payments</a>' : "");
   $("navR").innerHTML = S.me ? '<button class="btn sm ghost" id="logout">Log out</button>' : '<a class="btn sm ghost" href="#/login">Log in</a><a class="btn sm gold" href="#/signup">Join</a>';
   $("athleteNav").innerHTML = !S.me ? '<a class="btn sm gold" href="#/signup/athlete">Athlete sign up — FREE</a><a class="btn sm" href="#/pricing">All plans</a><a class="btn sm" href="#/login">Athlete log in</a><a class="btn sm" href="#/recruit">Find athletes</a><a class="btn sm" href="#/signup/brand">Brand sign up</a>' : isBrand() ? '<a class="btn sm gold" href="#/recruit">Find athletes</a><a class="btn sm" href="#/post">Post a deal</a>' : '<a class="btn sm gold" href="#/film">Upload highlights</a><a class="btn sm" href="#/profile">My profile</a><a class="btn sm" href="#/athlete/' + S.me.id + '">View my page</a><a class="btn sm" href="#/deals">Brand deals</a>';
+  $("athleteNav").insertAdjacentHTML("afterbegin", '<a class="btn sm gold" href="#/agency">Sports Management Agency</a>');
   $("athleteNav").insertAdjacentHTML("afterbegin", '<a class="btn sm navy" href="#/owner">' + (isAdmin() ? "Owner dashboard" : "Owner login") + '</a>');
   var b = "";
   if (S.me && !isMember()) {
@@ -293,10 +295,10 @@ V[""] = async function () {
     '<section class="band"><div class="wrap"><h2 class="h">Built for both sides of the deal.</h2>' +
     '<div class="split">' +
     '<div class="panel"><img src="img/court.jpg" alt="A basketball dropping through the net in an arena" loading="lazy"><div class="in2"><h3>Athletes and creators</h3><p>Put your sport, school, stats and socials in one profile brands trust. Apply to the deals you want and get paid for your name.</p><a class="btn gold" href="#/signup/athlete">Athlete sign up — FREE</a></div></div>' +
-    '<div class="panel"><img src="img/arena.jpg" alt="A packed arena from the upper deck" loading="lazy"><div class="in2"><h3>Brands and businesses</h3><p>Post a deal, review who applies and send an agreement written from your own terms. No commission on what you pay talent.</p><a class="btn" style="background:#fff;border-color:#fff" href="#/signup/brand">Join as a brand, $' + PRICE.brand + '/mo</a></div></div>' +
+    '<div class="panel"><img src="img/arena.jpg" alt="A packed arena from the upper deck" loading="lazy"><div class="in2"><h3>Brands and businesses</h3><p>Post a deal, review who applies and send an agreement written from your own terms. No marketplace commission on self-managed deals.</p><a class="btn" style="background:#fff;border-color:#fff" href="#/signup/brand">Join as a brand, $' + PRICE.brand + '/mo</a></div></div>' +
     '</div></div></section>' +
     '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/field.jpg" alt="A football field under stadium lights" loading="lazy"><div class="in2"><div class="eyebrow" style="color:#ff8a80">Highlights for recruiting</div><h2 class="h" style="margin-top:10px">Game film in. Best plays out.</h2><p>Upload your game film and NIL365 clips your biggest plays onto your athlete page. Schools and recruiters search by sport, position, graduation year and state, then watch.</p><div class="row" style="margin-top:24px"><a class="btn gold" href="#/signup/athlete">Sign up &amp; upload highlights</a><a class="btn" href="#/recruit">Find athletes</a></div></div></div></div></section>' +
-    howSection() + pricingSection() +
+    '<section class="band" style="padding-top:0"><div class="wrap"><div class="card hl stack"><div class="eyebrow" style="color:#fff">HSW365 SPORTS MANAGEMENT AGENCY</div><h2 class="h" style="color:#fff">Your talent. Your brand. Your team.</h2><p>Explore optional NIL marketing and representation. Free interest inquiry, no automatic contract or commission.</p><div class="row"><a class="btn gold" href="#/agency">Explore representation</a></div></div></div></section>' + howSection() + pricingSection() +
     '<section class="band" style="padding-top:0"><div class="wrap"><div class="closer"><img src="img/pool.jpg" alt="A swimmer mid-stroke in a pool lane" loading="lazy"><div class="in2"><h2 class="h">Get paid for the work you already do.</h2><p>Your profile takes about five minutes. Brands can find you the moment it\'s live.</p><div class="row" style="margin-top:26px"><a class="btn gold" href="#/signup">Create your profile</a><a class="btn ghost" style="color:#fff" href="#/deals">Browse open deals</a></div></div></div></div></section>';
 };
 function howSection() {
@@ -308,13 +310,26 @@ function howSection() {
 function pricingSection() {
   var plans = [
     {name:"Athlete Basic", desc:"High school, college and club athletes",price:0,items:["Create your athlete profile","Upload game highlights","Share your recruiting page with colleges and brands","Add your school, position, class year and social profiles"],action:"Sign up FREE",href:"#/signup/athlete",featured:true},
-    {name:"Talent Pro",desc:"Optional athlete, student and creator upgrade",price:PRICE.talent,items:["Apply to open paid NIL deals","Online agreements with guardian signing","Keep 100% of brand payments"],action:"Upgrade to Talent Pro",href:S.me?"#/membership":"#/signup"},
-    {name:"Business / Brand",desc:"Local businesses and organizations",price:PRICE.brand,items:["Post deals","Review applications","Generate NIL agreements","No commission on talent payments"],action:"Join as a business",href:S.me&&isBrand()?"#/membership":"#/signup/brand"},
+    {name:"Talent Pro",desc:"Optional athlete, student and creator upgrade",price:PRICE.talent,items:["Apply to open paid NIL deals","Online agreements with guardian signing","No marketplace commission on self-managed deals"],action:"Upgrade to Talent Pro",href:S.me?"#/membership":"#/signup"},
+    {name:"Business / Brand",desc:"Local businesses and organizations",price:PRICE.brand,items:["Post deals","Review applications","Generate NIL agreements","No marketplace commission on self-managed deals"],action:"Join as a business",href:S.me&&isBrand()?"#/membership":"#/signup/brand"},
     {name:"Corporate",desc:"Corporate sponsorships and larger campaigns",price:99,items:["Request corporate onboarding","Discuss multi-athlete sponsorship campaigns","Arrange a corporate NIL program"],action:"Request corporate membership",href:"mailto:info@hsw365.net?subject=NIL365%20Corporate%20Membership%20%2499%2Fmonth",note:"Corporate checkout and account activation are not yet automated. Request onboarding before paying."}
   ];
   return '<section class="band" id="pricing" style="padding-top:0"><div class="wrap"><h2 class="h">Choose your NIL365 plan.</h2><p class="lead" style="margin-top:16px">Athletes start free. Paid NIL deal tools and business memberships are optional upgrades.</p><div class="grid g2" style="margin-top:32px">' +
     plans.map(function(p){ return '<div class="card '+(p.featured?"hl":"")+'" style="padding:34px;display:flex;flex-direction:column"><h3 class="h">'+esc(p.name)+'</h3><p class="muted">'+esc(p.desc)+'</p><div class="price" style="margin-top:22px">$'+p.price+'<small> /month</small></div><ul class="ck">'+p.items.map(function(i){return "<li>"+esc(i)+"</li>";}).join("")+'</ul>'+(p.note?'<p class="small muted" style="margin-top:16px">'+esc(p.note)+'</p>':"")+'<div style="flex:1"></div><a class="btn '+(p.featured?"gold":"navy")+' wide" style="margin-top:26px" href="'+esc(p.href)+'">'+esc(p.action)+'</a></div>'; }).join("") +
     '</div><p class="muted small" style="margin-top:16px">No payment is required to create a basic athlete profile. Existing paid plans can use Cash App, Zelle or available card checkout.</p></div></section>';
+}
+V.agency = async function () {
+  var m = S.me || {}, profile = m.role === "athlete" ? m : {};
+  return '<div class="page"><div class="wrap"><div class="card hl stack"><div class="eyebrow" style="color:#fff">HSW365 SPORTS MANAGEMENT AGENCY</div><h1 class="h" style="color:#fff">Let your talent become your business.</h1><p>Explore a separate, optional NIL marketing representation program for athletes and their families.</p><div class="row"><a class="btn gold" href="#agencyInquiry" id="agencyJump">Request information</a><a class="btn" href="#/signup/athlete">Free athlete registration</a></div></div>' +
+    '<div class="grid g3" style="margin:22px 0"><div class="card"><h3 class="h">Brand development</h3><p>Personal brand strategy, media kits and sponsorship preparation.</p></div><div class="card"><h3 class="h">NIL opportunities</h3><p>Proposed services include finding suitable sponsors and assisting with commercial negotiations.</p></div><div class="card"><h3 class="h">Deal management</h3><p>Proposed support for deliverables, renewals and deal tracking.</p></div></div>' +
+    '<div class="card stack" style="margin:20px 0"><h2 class="h">Proposed commission: 15%</h2><p>No upfront representation fee proposed. Commission would apply only to eligible cash NIL compensation actually received on deals covered by a separately signed representation agreement and sourced or negotiated by the agency. No commission on scholarships, athletic performance, or independent deals outside that agreement.</p><label class="f">Example NIL deal amount ($)<input class="in" id="agencyAmount" type="number" min="0" max="100000000" step="0.01" value="1000"></label><div class="grid g2"><div><div class="small muted">Athlete receives before taxes</div><h3 class="h" id="agencyNet">$850.00</h3></div><div><div class="small muted">Proposed agency commission</div><h3 class="h" id="agencyFee">$150.00</h3></div></div><p class="small muted">Illustrative only. No fee is charged here. Terms, eligibility and any applicable limits must be reviewed before representation begins.</p></div>' +
+    '<div class="card stack" id="agencyInquiry"><h2 class="h">Representation interest inquiry</h2><p>Request information about the proposed agency. This is not an agency agreement, appointment, or guarantee of sponsorship or college admission.</p><form id="agencyF" class="stack"><label class="f">I am<select class="in" name="contact_role" required><option value="">Select one</option><option>Adult athlete (18+)</option><option>Parent or legal guardian</option><option>Business / sponsor</option></select></label><label class="f">Adult contact name<input class="in" name="contact_name" required maxlength="80"></label><label class="f">Adult contact email<input class="in" name="email" type="email" required maxlength="150"></label><div class="grid g2"><label class="f">Sport<input class="in" name="sport" maxlength="60" value="' + esc(profile.sport || "") + '"></label><label class="f">State<input class="in" name="state" maxlength="2" value="' + esc(profile.state || "") + '"></label></div><label class="f">Level<select class="in" name="level"><option>High school</option><option>College</option><option>Club / AAU</option><option>Professional / other</option></select></label><label class="f">What would you like to discuss?<textarea class="in" name="goals" maxlength="500" placeholder="Sponsorships, brand development or NIL marketing"></textarea></label><p class="small muted">Under 18? Have your parent or legal guardian send the inquiry. Do not include private student records, identification numbers or financial information.</p><label class="chk"><input type="checkbox" name="ack" required>I understand this is an information request only. No agency appointment, payment or contract is created.</label><button class="btn gold">Prepare inquiry email</button><p class="small muted">Opens your email app with a draft addressed to HSW365. You must send it yourself.</p><div id="agencyMsg" role="status" class="small"></div></form></div>' +
+    '<div class="card stack" style="margin-top:20px"><h3 class="h">Eligibility and compliance</h3><p>Representation is not active until applicable agent registration, school and association rules, required disclosures, guardian approval where applicable, and a separate written agreement are reviewed. No professional playing contracts or recruiting inducements are offered through this page.</p></div></div></div>';
+};
+function bindAgency() {
+  var amt = $("agencyAmount"), jump = $("agencyJump");
+  if(jump) jump.onclick = function(e){e.preventDefault(); $("agencyInquiry").scrollIntoView({behavior:"smooth"});};
+  if(amt) amt.oninput = function(){var cents=Math.max(0,Math.min(100000000,Number(amt.value)||0))*100; cents=Math.round(cents); var fee=Math.round(cents*.15); var fmt=function(v){return (v/100).toLocaleString("en-US",{style:"currency",currency:"USD"});}; $("agencyFee").textContent=fmt(fee); $("agencyNet").textContent=fmt(cents-fee);};
 }
 V.how = async function () { return '<div class="page" style="padding-top:110px">' + howSection() + "</div>"; };
 V.pricing = async function () { return '<div class="page" style="padding-top:110px">' + pricingSection() + "</div>"; };
@@ -539,7 +554,7 @@ V.profile = async function () {
 
 V.terms = async function () {
   return '<div class="page"><div class="wrap" style="max-width:820px"><div class="eyebrow">Version ' + TERMS_VERSION + '</div><h2 class="h" style="margin:10px 0 20px">NIL365 Terms</h2><div class="card stack muted">' +
-    ["NIL365 is a marketplace operated by HSW365 Media LLC that connects talent (student athletes, students and creators) with brands. NIL365 is not an agent, employer or party to any deal.",
+    ["NIL365 is a marketplace operated by HSW365 Media LLC that connects talent (student athletes, students and creators) with brands. NIL365 marketplace participation does not appoint an agent or create an employment or agency relationship. The optional HSW365 Sports Management Agency inquiry is separate. Any representation requires compliance review and a separate written agreement; no commission is owed merely for joining NIL365.",
      "NIL365 does not guarantee that any member will receive deals, payments or a particular amount. Brands pay talent directly under the agreement both sides sign.",
      "Talent is responsible for following their school, conference, association and state NIL rules, including any disclosure requirements, before accepting a deal.",
      "Members under 18 need a parent or guardian to agree to joining and to co-sign every agreement. Agreements with a minor are not complete until the guardian signs.",
@@ -651,6 +666,12 @@ document.addEventListener("change", function (e) {
 
 document.addEventListener("submit", async function (e) {
   var f = e.target; e.preventDefault();
+  if (f.id === "agencyF") {
+    var a = readForm(f); if (!a.ack || !a.contact_role || !a.contact_name || !a.email) return;
+    var body = ["HSW365 Sports Management Agency — interest inquiry","Contact role: "+a.contact_role,"Adult contact: "+a.contact_name,"Email: "+a.email,"Sport: "+(a.sport||"Not provided"),"State: "+(a.state||"Not provided"),"Level: "+a.level,"Goals: "+(a.goals||"Not provided"),"I understand this is a nonbinding inquiry only."].join("\n");
+    $("agencyMsg").textContent = "Your email draft is ready. Send it from your email app to complete the inquiry.";
+    location.href="mailto:"+CONTACT+"?subject="+encodeURIComponent("HSW365 Sports Management Agency inquiry")+"&body="+encodeURIComponent(body); return;
+  }
   if (f.id === "ownerF") {
     var email = $("ownerE").value.trim().toLowerCase(), err = $("ownerErr"), btn = $("ownerB"); err.textContent = "";
     if (!ownerEmail(email)) { err.textContent = "Use your registered owner email."; return; }
@@ -988,7 +1009,7 @@ document.addEventListener("click", async function (e) {
 
 /* ---------- router ---------- */
 var rendering = 0;
-var ROUTE_TITLES = { owner: "Owner login", deals: "Open NIL deals for athletes and creators", how: "How NIL deals work", pricing: "Pricing", login: "Log in", signup: "Join NIL365", terms: "Terms", membership: "Membership", profile: "Your profile", app: "Dashboard", agreements: "Agreements", post: "Post a deal", reset: "Reset password" };
+var ROUTE_TITLES = { agency: "HSW365 Sports Management Agency", owner: "Owner login", deals: "Open NIL deals for athletes and creators", how: "How NIL deals work", pricing: "Pricing", login: "Log in", signup: "Join NIL365", terms: "Terms", membership: "Membership", profile: "Your profile", app: "Dashboard", agreements: "Agreements", post: "Post a deal", reset: "Reset password" };
 var DEF_META = [document.title, (document.querySelector('meta[name="description"]') || {}).content || ""];
 async function render() {
   var my = ++rendering;
@@ -1006,6 +1027,7 @@ async function render() {
   if (name === "guardian" && $("pad")) bindSign(true, arg);
   if (name === "film" && $("hlMaker")) bindFilm();
   if (name === "recruit") bindRecruit();
+  if (name === "agency") bindAgency();
   if (name === "owner" && $("ownerSwitch")) $("ownerSwitch").onclick = async function () { this.disabled = true; var result = await sb.auth.signOut(); if (result.error) { this.disabled = false; toast(result.error.message, true); return; } await loadMe(); render(); };
   window.scrollTo(0, 0);
 }
