@@ -393,8 +393,7 @@ V.pricing = async function () { return '<div class="page" style="padding-top:110
 V.owner = async function () {
   if (isAdmin()) { go("#/app"); return ""; }
   if (S.session) return '<div class="page"><div class="wrap auth"><h1 class="h">Owner login</h1><div class="card stack"><p>You are signed in to a different account. Switch accounts to continue securely.</p><button type="button" class="btn navy" id="ownerSwitch">Switch to owner account</button></div></div></div>';
-  var email = "hsw365media@gmail.com"; try { var saved = localStorage.getItem("nil365.ownerEmail"); if (ownerEmail(saved)) email = saved; } catch (_) {}
-  return '<div class="page"><div class="wrap auth"><div class="eyebrow">HSW365 Administration</div><h1 class="h" style="margin:10px 0 24px">Owner login</h1><form class="card stack" id="ownerF"><p class="muted small">Your email is filled in. Use your saved password to sign in once; your owner session will be remembered on this device.</p><label class="f">Owner email<input class="in" name="email" id="ownerE" type="email" autocomplete="username" required value="' + esc(email) + '"></label><label class="f">Password<input class="in" name="password" id="ownerP" type="password" autocomplete="current-password" required></label><div class="err" id="ownerErr" role="alert"></div><button class="btn navy" id="ownerB">Open owner dashboard</button><a class="small" href="#/login">Standard login / reset password</a></form></div></div>';
+  return '<div class="page"><div class="wrap auth"><div class="eyebrow">HSW365 Administration</div><h1 class="h" style="margin:10px 0 24px">Owner login</h1><div class="card stack"><p class="muted small">Sign in with your owner PIN. No email or password.</p><div class="err" id="ownerErr" role="alert"></div><button type="button" class="btn navy" id="ownerPinB">Enter owner PIN</button></div></div></div>';
 };
 V.login = async function () {
   if (S.me) { go("#/app"); return ""; }
@@ -728,13 +727,6 @@ document.addEventListener("submit", async function (e) {
     var body = ["HSW365 Sports Management Agency — interest inquiry","Contact role: "+a.contact_role,"Adult contact: "+a.contact_name,"Email: "+a.email,"Sport: "+(a.sport||"Not provided"),"State: "+(a.state||"Not provided"),"Level: "+a.level,"Goals: "+(a.goals||"Not provided"),"I understand this is a nonbinding inquiry only."].join("\n");
     $("agencyMsg").textContent = "Your email draft is ready. Send it from your email app to complete the inquiry.";
     location.href="mailto:"+CONTACT+"?subject="+encodeURIComponent("HSW365 Sports Management Agency inquiry")+"&body="+encodeURIComponent(body); return;
-  }
-  if (f.id === "ownerF") {
-    var email = $("ownerE").value.trim().toLowerCase(), err = $("ownerErr"), btn = $("ownerB"); err.textContent = "";
-    if (!ownerEmail(email)) { err.textContent = "Use your registered owner email."; return; }
-    busy(btn, true, "Open owner dashboard");
-    try { var auth = await sb.auth.signInWithPassword({email:email,password:$("ownerP").value}); if (auth.error) throw auth.error; await loadMe(); if (!isAdmin()) { await sb.auth.signOut(); await loadMe(); throw new Error("Owner profile not available. Check your registered account."); } try { localStorage.setItem("nil365.ownerEmail", email); } catch (_) {} go("#/app"); }
-    catch (x) { err.textContent = x.message || "Unable to sign in."; } finally { busy(btn, false, "Open owner dashboard"); } return;
   }
   if (f.id === "loginF") {
     busy($("lB"), true, "Log in"); $("lErr").textContent = "";
@@ -1085,14 +1077,38 @@ async function render() {
   if (name === "film" && $("hlMaker")) bindFilm();
   if (name === "recruit") bindRecruit();
   if (name === "agency") bindAgency();
+  if (name === "owner" && $("ownerPinB")) $("ownerPinB").onclick = function () { ownerPinSignIn(true); };
   if (name === "owner" && $("ownerSwitch")) $("ownerSwitch").onclick = async function () { this.disabled = true; var result = await sb.auth.signOut(); if (result.error) { this.disabled = false; toast(result.error.message, true); return; } await loadMe(); render(); };
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", render);
+// Owner login is PIN only: owner-login.js checks the PIN with the owner-pin service, then owner-session
+// trades that PIN session for the owner's own account, so the owner-email database rules still apply.
+var ownerTried = null;
+function ownerToken() { if (window.HSW_OWNER_TOKEN) return window.HSW_OWNER_TOKEN; try { return localStorage.getItem("hsw_owner"); } catch (_) { return null; } }
+async function ownerPinSignIn(fromButton) {
+  var t = ownerToken(), err = $("ownerErr");
+  if (!window.HSW_OWNER || !t) { if (fromButton) { if (window.hswOwner) window.hswOwner.open(); else if (window.HSW_OWNER_OPEN) window.HSW_OWNER_OPEN(); } return; }
+  if (isAdmin() || (!fromButton && ownerTried === t)) return;
+  ownerTried = t; var btn = $("ownerPinB"); busy(btn, true, "Enter owner PIN"); if (err) err.textContent = "";
+  try {
+    if (S.session) { await sb.auth.signOut(); }
+    var r = await fetch(SB_URL + "/functions/v1/owner-session", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "X-HSW-Owner": t }, body: "{}" });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || !j.token_hash) throw new Error(j.error || "Owner session ended. Enter your PIN again.");
+    var v = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" }); if (v.error) throw v.error;
+    await loadMe(); if (!isAdmin()) throw new Error("Owner profile not available.");
+    go("#/app");
+  } catch (x) { if ($("ownerErr")) $("ownerErr").textContent = x.message || "Unable to sign in."; else toast(x.message || "Unable to sign in.", true); }
+  finally { busy($("ownerPinB"), false, "Enter owner PIN"); }
+}
+window.addEventListener("hsw-owner", function (e) { if (e && e.detail && e.detail.owner && !isAdmin() && location.hash === "#/owner") ownerPinSignIn(false); });
 sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { location.hash = "#/reset"; } });
 loadMe().then(render);
 })();
 </script>
-<!-- NIL365 uses the authenticated owner route rather than the standalone PIN-mode UI. -->
+<!-- Owner login is PIN only: the #/owner page opens the PIN dialog; this hidden hook keeps the floating tab off the page. -->
+<span data-owner hidden></span>
+<script src="owner-login.js?v=3" defer></script>
 </body>
 </html>
