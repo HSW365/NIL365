@@ -5,7 +5,7 @@ NIL deals and game highlights for student athletes, students and creators. Brand
 Live: https://hsw365.github.io/NIL365/
 
 - Static site on GitHub Pages (`index.html`, no build step).
-- Backend: Supabase (auth, `nil_*` tables, `nil-signup` edge function, `nil-highlights` storage bucket).
+- Backend: the free HSW365 helper (`HSW365MEDIA/chat-relay/nil.js` and `appdb.js`): accounts, deals, applications, agreements, clips (up to 3 MB each) and membership payments. `hswdb.js` is the page side.
 - `highlights-core.js`: finds the loudest crowd/bench reactions in the film's audio and cuts each moment into a short clip in the browser, so only the clips are uploaded.
 - `owner-login.js`: PIN-only Owner login.
 

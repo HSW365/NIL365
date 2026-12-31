@@ -206,13 +206,12 @@ body .hswo-tab{top:auto!important;bottom:14px!important;right:auto!important;lef
 <main id="view"></main>
 <footer><div class="wrap"><span>NIL365 by HSW365 Media LLC. Turn Negative Into Positive.</span><span><a href="#/terms">Terms</a> &middot; <a href="mailto:info@hsw365.net">info@hsw365.net</a></span></div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="hswdb.js?v=1"></script>
 <script src="highlights-core.js"></script>
 <script>
 (function () {
 "use strict";
-var SB_URL = "https://lsxdlmrjrcivxwgfkpop.supabase.co";
-var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s";
+var API = "https://hsw365-chat.onrender.com/nil"; // free HSW365 helper: accounts, deals, agreements, clips
 var PRICE = { talent: 9, brand: 49 };
   var STORE_CARD = { 9: "48114797805729", 49: "48114797838497" }; // hsw365.net listing variants, same prices
 var CASHTAG = "$hsw365", ZELLE = "856-796-8081", CONTACT = "info@hsw365.net";
@@ -221,7 +220,7 @@ var CATEGORIES = ["Social Post", "Appearance", "Autograph Signing", "Camp or Cli
 var NICHES = ["Football", "Basketball", "Baseball", "Soccer", "Track", "Volleyball", "Wrestling", "Softball", "Gaming", "Fashion", "Fitness", "Music", "Comedy", "Education", "Faith", "Food"];
 var ROLES = { athlete: "Student athlete", student: "Student", creator: "Creator", brand: "Brand / Business" };
 
-var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: "nil365.auth" } });
+var sb = window.HSWDB(API, "nil365.session");
 var S = { session: null, me: null, pay: null, signup: { step: 1, role: null, data: {} } };
 var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -592,7 +591,7 @@ function payBox(price, renew) {
   return '<div class="stack" style="margin-top:18px">' +
     '<a class="paybig cash" data-pay="cashapp" href="https://cash.app/' + CASHTAG + "/" + price + '" target="_blank" rel="noopener">' + (renew ? "Renew" : "Pay") + ' $' + price + ' with Cash App<small>' + CASHTAG + '</small></a>' +
     '<button type="button" class="paybig zelle" data-pay="zelle">' + (renew ? "Renew" : "Pay") + ' $' + price + ' with Zelle<small id="zelleNote">' + ZELLE + ' &middot; tap to copy the number</small></button>' +
-    (STORE_CARD[price] ? '<a class="paybig card" href="https://hsw365.net/cart/' + STORE_CARD[price] + ':1' + (S.me && S.me.email ? '?checkout[email]=' + encodeURIComponent(S.me.email) : '') + '" target="_blank" rel="noopener">' + (renew ? "Renew" : "Pay") + ' $' + price + ' by card<small>Card, Apple Pay or PayPal at hsw365.net</small></a>' : '') +
+    (STORE_CARD[price] ? '<a class="paybig card" data-pay="card" href="https://hsw365.net/cart/' + STORE_CARD[price] + ':1' + (S.me && S.me.email ? '?checkout[email]=' + encodeURIComponent(S.me.email) : '') + '" target="_blank" rel="noopener">' + (renew ? "Renew" : "Pay") + ' $' + price + ' by card<small>Card, Apple Pay or PayPal at hsw365.net</small></a>' : '') +
     '<p class="small muted" style="text-align:center">You get full access right away while we confirm, usually the same day.</p></div>';
 }
 
@@ -675,7 +674,7 @@ document.addEventListener("click", async function (e) {
   if (t.id === "forgot") {
     e.preventDefault(); var em = ($("lE") || {}).value || "";
     if (!em) { $("lErr").textContent = "Enter your email first."; return; }
-    await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname + "#/reset" });
+    var rf = await sb.auth.resetPasswordForEmail(em); if (rf.error) return toast(rf.error.message, true);
     toast("Check your email for a reset link."); return;
   }
   if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); toast("Link copied"); } catch (x) { toast("Copy the link from the box", true); } return; }
@@ -754,13 +753,9 @@ document.addEventListener("submit", async function (e) {
     busy($("s4B"), true, "Create account");
     var meta = { app: "nil365", role: su.role, terms_version: TERMS_VERSION };
     ["full_name", "school", "level", "sport", "position", "grad_year", "state", "city", "is_minor", "guardian_name", "guardian_email", "guardian_consent", "instagram", "tiktok", "youtube", "x_handle", "followers", "niches", "bio", "company", "website", "industry", "budget_range", "terms_signed_name"].forEach(function (k) { if (d[k] !== undefined && d[k] !== "") meta[k] = d[k]; });
-    var j4 = {};
     try {
-      var r4 = await fetch(SB_URL + "/functions/v1/nil-signup", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }, body: JSON.stringify({ email: d.email, password: o4.password, meta: meta }) });
-      j4 = await r4.json().catch(function () { return {}; });
-      if (!r4.ok) throw new Error(j4.error || "Could not create your account.");
-      var li = await sb.auth.signInWithPassword({ email: d.email, password: o4.password });
-      if (li.error) throw li.error;
+      var r4 = await sb.auth.signUp({ email: d.email, password: o4.password, meta: meta });
+      if (r4.error) throw r4.error;
     } catch (x) { busy($("s4B"), false, "Create account"); $("s4Err").textContent = x.message; return; }
     S.signup = { step: 1, role: null, data: {} };
     await loadMe(); toast("Welcome to NIL365."); go(S.me && S.me.role === "athlete" ? "#/film" : "#/membership");
@@ -772,7 +767,7 @@ document.addEventListener("submit", async function (e) {
     var id = location.hash.split("/")[2];
     var ra = await sb.from("nil_applications").insert({ deal_id: id, applicant_id: S.me.id, pitch: $("pitch").value.trim() });
     busy($("applyB"), false, "Apply");
-    if (ra.error) return toast(/row-level/.test(ra.error.message) ? "Activate your membership to apply." : ra.error.message, true);
+    if (ra.error) return toast(ra.error.message, true);
     toast("Applied. The brand will review your profile."); render(); return;
   }
   if (f.id === "postF") {
@@ -785,7 +780,7 @@ document.addEventListener("submit", async function (e) {
     var rp = await sb.from("nil_deals").insert({ brand_id: S.me.id, title: p.title, category: p.category, compensation: p.compensation, description: p.description, deliverables: p.deliverables || "",
       eligible_roles: roles, min_followers: +p.min_followers || 0, state: (p.state || "").toUpperCase() || null, deadline: p.deadline || null }).select("id").single();
     busy($("postB"), false, "Publish deal");
-    if (rp.error) { $("postErr").textContent = /row-level/.test(rp.error.message) ? "Activate your brand membership to post deals." : rp.error.message; return; }
+    if (rp.error) { $("postErr").textContent = rp.error.message; return; }
     toast("Deal published."); go("#/deal/" + rp.data.id); return;
   }
   if (f.id === "profF") {
@@ -798,9 +793,9 @@ document.addEventListener("submit", async function (e) {
     await loadMe(); toast("Profile saved."); return;
   }
   if (f.id === "resetF") {
-    var rr = await sb.auth.updateUser({ password: $("nP").value });
+    var rr = await sb.auth.resetPassword(new URLSearchParams(location.search).get("code"), $("nP").value);
     if (rr.error) { $("rErr").textContent = rr.error.message; return; }
-    toast("Password updated."); await loadMe(); go("#/app"); return;
+    history.replaceState(null, "", location.pathname + location.hash); toast("Password updated."); await loadMe(); go("#/app"); return;
   }
 });
 
@@ -962,7 +957,7 @@ async function hlPost(btn) {
         stage.textContent = "Cutting clip " + (i + 1) + " of " + list.length + "...";
         var c = await kit.cut(m.start, m.end, m.peak);
         if (!c.video.size) throw new Error("A clip came out empty. Try again with this tab open.");
-        if (c.video.size > 50 * 1048576) throw new Error("A clip is too large. Pick a shorter clip length.");
+        if (c.video.size > 3 * 1048576) throw new Error("A clip is too large. Pick a shorter clip length.");
         var id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + i);
         stage.textContent = "Posting clip " + (i + 1) + " of " + list.length + "...";
         var vp = await hlUpload(uid + "/" + id + "." + c.ext, c.video, c.type);
@@ -973,7 +968,7 @@ async function hlPost(btn) {
       kit.close(); vid.remove();
     } else {
       // browsers that can't record clips: post the film once and save each moment as a range of it
-      if (HL.file.size > 50 * 1048576) throw new Error("This browser can't cut clips and the film is over 50 MB. Open NIL365 in Chrome on a computer to make your clips.");
+      if (HL.file.size > 3 * 1048576) throw new Error("This browser can't cut clips and the film is over 3 MB. Open NIL365 in Chrome on a computer to make your clips.");
       stage.textContent = "Posting your film...";
       var ext = (HL.file.name.split(".").pop() || "mp4").toLowerCase().slice(0, 5);
       var fp = await hlUpload(uid + "/film-" + Date.now() + "." + ext, HL.file, HL.file.type || "video/mp4");
@@ -1082,8 +1077,8 @@ async function render() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", render);
-// Owner login is PIN only: owner-login.js checks the PIN with the owner-pin service, then owner-session
-// trades that PIN session for the owner's own account, so the owner-email database rules still apply.
+// Owner login is PIN only: owner-login.js checks the PIN with the HSW365 helper, which then
+// opens the owner's own NIL365 account.
 var ownerTried = null;
 function ownerToken() { if (window.HSW_OWNER_TOKEN) return window.HSW_OWNER_TOKEN; try { return localStorage.getItem("hsw_owner"); } catch (_) { return null; } }
 async function ownerPinSignIn(fromButton) {
@@ -1093,17 +1088,13 @@ async function ownerPinSignIn(fromButton) {
   ownerTried = t; var btn = $("ownerPinB"); busy(btn, true, "Enter owner PIN"); if (err) err.textContent = "";
   try {
     if (S.session) { await sb.auth.signOut(); }
-    var r = await fetch(SB_URL + "/functions/v1/owner-session", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "X-HSW-Owner": t }, body: "{}" });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || !j.token_hash) throw new Error(j.error || "Owner session ended. Enter your PIN again.");
-    var v = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" }); if (v.error) throw v.error;
+    var r = await sb.auth.ownerSignIn(t); if (r.error) throw r.error;
     await loadMe(); if (!isAdmin()) throw new Error("Owner profile not available.");
     go("#/app");
   } catch (x) { if ($("ownerErr")) $("ownerErr").textContent = x.message || "Unable to sign in."; else toast(x.message || "Unable to sign in.", true); }
   finally { busy($("ownerPinB"), false, "Enter owner PIN"); }
 }
 window.addEventListener("hsw-owner", function (e) { if (e && e.detail && e.detail.owner && !isAdmin() && location.hash === "#/owner") ownerPinSignIn(false); });
-sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { location.hash = "#/reset"; } });
 loadMe().then(render);
 })();
 </script>

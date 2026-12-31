@@ -127,14 +127,14 @@
 
     async function cut(start, end, peak) {
       var vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
-      var scale = Math.min(1, 720 / Math.min(vw, vh));
+      var scale = Math.min(1, 480 / Math.min(vw, vh));
       canvas.width = Math.round(vw * scale / 2) * 2; canvas.height = Math.round(vh * scale / 2) * 2;
       await seek(start);
       g.drawImage(video, 0, 0, canvas.width, canvas.height);
       var stream = canvas.captureStream(30);
       dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
       var chunks = [], thumb = null;
-      var mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 });
+      var mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 900000, audioBitsPerSecond: 64000 });
       mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       var stopped = new Promise(function (res) { mr.onstop = res; });
       var running = true, grabAt = peak != null ? peak : (start + end) / 2;
